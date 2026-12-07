@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#060911" />
+  <title>币安美股永续 · 23/5 量化终端</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-group">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+              <polyline points="16 7 22 7 22 13" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <span class="brand-title">币安美股</span>
+            <span class="brand-tag mono">23/5</span>
+          </div>
+        </div>
+
+        <nav class="nav-desktop" id="navDesktop" aria-label="主导航">
+          <button class="nav-btn active" data-tab="signals">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            <span>推荐</span>
+            <span class="nav-dot" id="signalBadge" hidden>0</span>
+          </button>
+          <button class="nav-btn" data-tab="checkup">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            <span>体检</span>
+          </button>
+          <button class="nav-btn" data-tab="market">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="10" width="4" height="10" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="17" y="13" width="4" height="7" rx="1"/></svg>
+            <span>行情</span>
+          </button>
+          <button class="nav-btn" data-tab="calendar">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span>日历</span>
+          </button>
+          <button class="nav-btn" data-tab="alerts">
+            <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>飞书</span>
+            <span class="nav-dot muted-dot" id="alertBadge" hidden>0</span>
+          </button>
+        </nav>
+
+        <div class="topbar-right">
+          <button type="button" class="session-chip" id="sessionToggle" title="点击展开 5 个北京时间交易时段">
+            <span class="pulse-wrap"><span class="session-dot" id="sessionDot"></span></span>
+            <span id="sessionLabel">加载中</span>
+            <span class="mono dim" id="bjClockShort">--:--</span>
+            <span class="dim chevron">▾</span>
+          </button>
+          <span class="live-indicator mono" id="liveIndicator" title="严格仅看公开行情，未连接任何个人账户">● LIVE</span>
+        </div>
+      </div>
+
+      <div class="schedule-drawer" id="scheduleDrawer" hidden>
+        <div class="schedule-drawer-inner">
+          <div class="schedule-meta">
+            <span id="clockFull" class="mono">北京 -- ｜ 美东 --</span>
+            <span id="nextSessionText" class="cyan-txt">--</span>
+            <span id="sourceSummary" class="dim">--</span>
+          </div>
+          <div class="timeline-bar" id="timelineBar"></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="notice-banner" id="noticeBanner" hidden></div>
+
+    <main class="main-content">
+      <section class="tab-panel active" id="tab-signals">
+        <div class="pulse-bar" id="marketPulseBar"></div>
+        <div id="watchedOrdersWrap" hidden></div>
+
+        <details class="collapse-card compact-collapse" id="trackRecordDrawer">
+          <summary>
+            <span class="sum-title">
+              <svg class="inline-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+              <span id="trackRecordSummary">7 日推荐实盘战绩：统计中...</span>
+            </span>
+            <span class="dim small">点击展开复盘 ▾</span>
+          </summary>
+          <div class="collapse-body" id="trackRecordBody"></div>
+        </details>
+
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="seg-group" id="sigDirGroup">
+              <button class="seg-btn active" data-dir="all">全部</button>
+              <button class="seg-btn buy" data-dir="long">做多</button>
+              <button class="seg-btn sell" data-dir="short">做空</button>
+            </div>
+            <div class="seg-group" id="sigHorizonGroup">
+              <button class="seg-btn active" data-horizon="all">全周期</button>
+              <button class="seg-btn" data-horizon="intraday">日内短线</button>
+              <button class="seg-btn" data-horizon="swing">几天波段</button>
+            </div>
+            <button type="button" class="toggle-chip" id="sigStarOnlyBtn">★ 仅星标</button>
+            <button type="button" class="toggle-chip" id="sigHideLevBtn">屏蔽杠杆ETF</button>
+            <select id="sigOrderUsdSelect" class="select-input compact-sel" title="按你的单笔仓位换算盈亏美元">
+              <option value="100">按 100U 算</option>
+              <option value="200">按 200U 算</option>
+              <option value="300" selected>按 300U 算</option>
+              <option value="500">按 500U 算</option>
+            </select>
+          </div>
+          <div class="toolbar-meta mono" id="signalsMeta">扫描中...</div>
+        </div>
+
+        <div id="signalsGrid" class="signals-grid">
+          <div class="empty-card">正在扫描币安实盘多周期行情...</div>
+        </div>
+        <div class="more-wrap" id="signalsMoreWrap" hidden>
+          <button type="button" class="btn ghost" id="signalsMoreBtn">展开更多候补</button>
+        </div>
+      </section>
+
+      <section class="tab-panel" id="tab-checkup">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <select id="quickSymbolSelect" class="select-input"></select>
+            <div class="seg-group" id="sideGroup">
+              <button class="seg-btn active buy" data-side="buy">买入</button>
+              <button class="seg-btn sell" data-side="sell">卖出</button>
+            </div>
+            <div class="seg-group" id="orderSizeGroup">
+              <button class="seg-btn" data-usd="100">100U</button>
+              <button class="seg-btn" data-usd="200">200U</button>
+              <button class="seg-btn active" data-usd="300">300U</button>
+              <button class="seg-btn" data-usd="500">500U</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="symbol-strip" id="symbolStrip"></div>
+        <div id="checkupBody">
+          <div class="empty-card">正在拉取盘口深度与美股参考价...</div>
+        </div>
+        <div id="timingBody" style="margin-top: 14px;"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-market">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="seg-group" id="marketModeGroup">
+              <button class="seg-btn active" data-mode="liquidity">盘口与价格带</button>
+              <button class="seg-btn" data-mode="spread">价差·费率·分红</button>
+            </div>
+            <input type="search" id="boardSearch" class="text-input compact" placeholder="搜代码或中文名，如 NVDA" />
+            <select id="boardSort" class="select-input">
+              <option value="volume">按成交额</option>
+              <option value="score">按流动性</option>
+              <option value="spread">按价差最窄</option>
+              <option value="volRatio">按时段放量</option>
+              <option value="deviation">按美股偏离</option>
+              <option value="change">按涨跌幅</option>
+            </select>
+            <button type="button" class="toggle-chip" id="boardStarOnlyBtn">★ 仅星标</button>
+            <button type="button" class="toggle-chip" id="boardHideLevBtn">屏蔽杠杆ETF</button>
+          </div>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="boardShowAll" />
+            <span id="boardShowAllLabel">全部标的</span>
+          </label>
+        </div>
+
+        <div class="insight-strip" id="marketInsight" hidden></div>
+        <div id="marketContainer"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-calendar">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="seg-group" id="calFilterPills">
+              <button class="seg-btn active" data-cat="all">全部</button>
+              <button class="seg-btn" data-cat="macro">宏观</button>
+              <button class="seg-btn" data-cat="earnings">财报</button>
+              <button class="seg-btn" data-cat="dividend">分红</button>
+              <button class="seg-btn" data-cat="lockup">解禁</button>
+            </div>
+          </div>
+          <label class="checkbox-pill">
+            <input type="checkbox" id="calWatchedOnly" />
+            <span>仅监控标的 & 美国宏观</span>
+          </label>
+        </div>
+
+        <div id="calendarList"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-alerts">
+        <div class="toolbar">
+          <div class="toolbar-left">
+            <div class="seg-group" id="alertFilterGroup">
+              <button class="seg-btn active" data-af="all">全部推送</button>
+              <button class="seg-btn" data-af="signal">下单推荐</button>
+              <button class="seg-btn" data-af="order_watch">跟单提醒</button>
+              <button class="seg-btn" data-af="anomaly">分时段异动</button>
+            </div>
+          </div>
+          <span class="toolbar-meta" id="alertModeNote">--</span>
+        </div>
+
+        <details class="collapse-card" id="settingsDrawer">
+          <summary>
+            <span class="sum-title">
+              <svg class="inline-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              飞书机器人与推送门槛设置 · 手动演练
+            </span>
+            <span class="dim small" id="settingsSummaryTag">--</span>
+          </summary>
+          <div class="collapse-body">
+            <form id="settingsForm" class="settings-form">
+              <div class="field-row">
+                <label class="field">
+                  <span>飞书群机器人推送地址</span>
+                  <input type="url" id="feishuWebhookInput" class="text-input" placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/..." />
+                </label>
+                <label class="field">
+                  <span>签名密钥（未开启签名可留空）</span>
+                  <input type="password" id="feishuSecretInput" class="text-input" placeholder="可选" />
+                </label>
+              </div>
+              <div class="field-row three">
+                <label class="field">
+                  <span>推荐推送门槛分（默认 82）</span>
+                  <input type="number" id="sigMinScoreInput" class="text-input" min="65" max="95" step="1" value="82" />
+                </label>
+                <label class="field">
+                  <span>放量异动倍数</span>
+                  <input type="number" id="volMultInput" class="text-input" min="1.5" max="10" step="0.1" value="2.8" />
+                </label>
+                <label class="field">
+                  <span>波动异动倍数</span>
+                  <input type="number" id="moveMultInput" class="text-input" min="1.5" max="8" step="0.1" value="2.8" />
+                </label>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn primary">保存配置</button>
+                <button type="button" id="testFeishuBtn" class="btn ghost">测一下飞书连通</button>
+                <button type="button" id="simSigBtn" class="btn ghost">推一条推荐卡</button>
+                <button type="button" id="simVolBtn" class="btn ghost">演练放量异动</button>
+              </div>
+              <div class="form-msg" id="settingsMsg"></div>
+            </form>
+          </div>
+        </details>
+
+        <details class="collapse-card">
+          <summary>
+            <span class="sum-title">
+              <svg class="inline-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg>
+              当前时段正常基线（防夜盘误报参考）
+            </span>
+            <span class="dim small" id="baselineSessionTag">--</span>
+          </summary>
+          <div class="collapse-body" id="baselineTableWrap"></div>
+        </details>
+
+        <div id="alertsList"></div>
+      </section>
+    </main>
+
+    <nav class="nav-mobile" id="navMobile" aria-label="手机底部导航">
+      <button class="mob-btn active" data-tab="signals">
+        <svg class="mob-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        <span>推荐</span>
+      </button>
+      <button class="mob-btn" data-tab="checkup">
+        <svg class="mob-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>体检</span>
+      </button>
+      <button class="mob-btn" data-tab="market">
+        <svg class="mob-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="10" width="4" height="10" rx="1"/><rect x="10" y="5" width="4" height="15" rx="1"/><rect x="17" y="13" width="4" height="7" rx="1"/></svg>
+        <span>行情</span>
+      </button>
+      <button class="mob-btn" data-tab="calendar">
+        <svg class="mob-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="18" height="17" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>日历</span>
+      </button>
+      <button class="mob-btn" data-tab="alerts">
+        <svg class="mob-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span>飞书</span>
+      </button>
+    </nav>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
